@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareFlex - Health Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2B594D;
+            --success-color: #22C55E;
+            --border-color: #e5e7eb;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: #4B5563;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .login-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        /* Tabs */
+        .tab-container {
+            padding: 0.75rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: white;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            min-width: max-content;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: none;
+            color: #4B5563;
+            cursor: pointer;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: #E8F5E9;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Chart Card */
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+        }
+
+        .metric-label {
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .metric-value {
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 500;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Info Sections */
+        .info-section {
+            background: #f9fafb;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .info-title {
+            font-weight: 600;
+            color: #111827;
+            margin-right: 0.5rem;
+        }
+
+        /* Content Section */
+        .content {
+            color: #374151;
+            line-height: 1.6;
+            margin: 2rem 0;
+        }
+
+        .highlight {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .factors-list {
+            margin-top: 2rem;
+        }
+
+        .factors-list h3 {
+            font-size: 1.1rem;
+            color: #111827;
+            margin-bottom: 1.5rem;
+        }
+
+        .factor {
+            margin-bottom: 1.5rem;
+        }
+
+        .factor h4 {
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .green-text {
+            color: var(--success-color);
+        }
+
+        .history-btn {
+            float: right;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1.5rem;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .tab-container {
+                padding: 0.75rem 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .chart-card, .stats-card {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 1.75rem;
+            }
+
+            .nav-link {
+                display: none;
+            }
+
+            .login-btn {
+                margin-left: auto;
+            }
+        }
+
+        /* Chart Customization */
+        canvas {
+            width: 100% !important;
+            height: 300px !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">CareFlex</div>
+        <div class="nav-links">
+            <a href="#" class="nav-link">Home</a>
+            <a href="#" class="nav-link">Monitoring Dashboard</a>
+            <button class="login-btn">Login</button>
+        </div>
+    </nav>
+
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab active">Recovery Rate</button>
+            <button class="tab">Heart Rate</button>
+            <button class="tab">ECG</button>
+            <button class="tab">GSR</button>
+            <button class="tab">Bio-Impeadance</button>
+            <button class="tab">Blood Pressure</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="title">Recovery Rate</h1>
+
+        <div class="dashboard-grid">
+            <div class="chart-card">
+                <canvas id="recoveryChart"></canvas>
+            </div>
+
+            <div class="stats-card">
+                <div class="metric-row">
+                    <span class="metric-label">Recovery Rate</span>
+                    <span class="metric-value">60%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Heart Rate</span>
+                    <span class="metric-value">70 BPM</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">ECG</span>
+                    <span class="metric-value">60%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">GSR</span>
+                    <span class="metric-value">60%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Bio-Impeadance</span>
+                    <span class="metric-value">60%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Blood Pressure</span>
+                    <span class="metric-value">80 mmHg</span>
+                </div>
+                <p class="success-message">Everything Looks great...!! Have a Healthy Day</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <span class="info-title">Conclusion :</span>
+            <span>Your Recovery rate is normal.</span>
+        </div>
+
+        <div class="info-section">
+            <span class="info-title">Suggestion:</span>
+            <span>Eat Healthy food like <span class="green-text">leafy Vegetables</span> for faster recovery</span>
+        </div>
+
+        <div class="content">
+            <p>
+                The recovery rate measures how effectively the body restores itself after stress,
+                illness, or physical exertion. It reflects factors like <span class="highlight">heart rate variability</span>, 
+                <span class="highlight">sleep quality</span>, and <span class="highlight">stress levels</span>. 
+                A higher recovery rate indicates improved resilience and readiness,
+                while a lower rate suggests the need for rest, hydration, or medical attention.
+            </p>
+
+            <div class="factors-list">
+                <h3>After a C-section surgery, recovery can be enhanced by focusing on these factors:</h3>
+                
+                <div class="factor">
+                    <h4>1. Rest and Sleep</h4>
+                    <p>Prioritize rest, as your body needs time to heal. Sleep when the baby sleeps to balance rest and care.</p>
+                </div>
+
+                <div class="factor">
+                    <h4>1. Nutrition and Hydration</h4>
+                    <p>Eat <span class="green-text">iron-rich foods</span>, <span class="green-text">lean proteins</span>, and plenty of vegetables to support healing and energy. Stay hydrated to aid recovery and milk production.</p>
+                </div>
+
+                <div class="factor">
+                    <h4>1. Gentle Movement</h4>
+                    <p>Begin with light walking to improve circulation and prevent blood clots, but avoid lifting heavy objects.</p>
+                </div>
+
+                <div class="factor">
+                    <h4>1. Wound Care</h4>
+                    <p>Keep the incision clean and dry to prevent infection. Watch for redness, swelling, or unusual discharge.</p>
+                </div>
+
+                <div class="factor">
+                    <h4>1. Support and Stress Management</h4>
+                    <p>Accept help from family and friends. Use relaxation techniques to manage stress and focus on emotional well-being.</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="history-btn">History</button>
+    </div>
+
+    <script>
+        // Chart Configuration
+        const ctx = document.getElementById('recoveryChart').getContext('2d');
+        const recoveryChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '4', '5'],
+                datasets: [{
+                    data: [20, 30, 45, 40, 42],
+                    borderColor: '#000000',
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#000000',
+                    fill: false,
+                    tension: 0.1
+                },
+                {
+                    data: [25, 35, 40, 38, 45],
+                    borderColor: '#8884d8',
+                    borderWidth: 2,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#8884d8',
+                    fill: false,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#e5e7eb',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: '#e5e7eb',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Tab Functionality
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelector('.tab.active').classList.remove('active');
+                tab.classList.add('active');
+            });
+        });
+
+        // Ensure chart remains responsive
+        window.addEventListener('resize', () => {
+            recoveryChart.resize();
+        });
+    </script>
+</body>
+</html>
